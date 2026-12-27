@@ -1,0 +1,21 @@
+# Local secrets and runtime state
+.env
+*.key
+*.pem
+id_ed25519*
+*.log
+tray.stop
+
+# Personal Clash configs / subscriptions
+*subscription*.yaml
+clash-verge.yaml
+
+# Local custom icons or wallpapers
+windows/*.ico
+windows/*.png
+windows/wallpaper*.jpg
+
+# OS noise
+.DS_Store
+Thumbs.db
+desktop.ini

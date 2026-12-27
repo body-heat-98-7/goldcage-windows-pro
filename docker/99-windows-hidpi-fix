@@ -1,0 +1,54 @@
+#!/usr/bin/with-contenv bash
+# GoldCage Windows Pro Pack — Clean Public 1:1 Fractional HiDPI Init Script
+# Upstream credit: https://github.com/jidouqie/goldcage
+# Note: Strictly preserves upstream GoldCage notice banner and wallpaper.
+set -e
+
+DPR="${BOX_DPR:-1.5}"
+DPI_INT="${BOX_DPI:-144}"
+H=/config
+
+# 1) Lock Selkies browser DPR to true fractional scale (e.g. 1.5x for 2560x1600 @ 150% Windows)
+#    Prevents 2x Retina oversampling + bilinear downscaling blur, and cache-busts web app favicon.
+for WEB in /usr/share/selkies/web-notice /usr/share/selkies/web-fixed /usr/share/selkies/web; do
+  [ -d "$WEB" ] || continue
+  if [ -f "$WEB/index.html" ]; then
+    sed -i -E \
+      -e "s#/\*dpr\*/[0-9.]+/\*/dpr\*/#/*dpr*/${DPR}/*/dpr*/#" \
+      -e 's#href="icon\.png(\?[^"]*)?"#href="icon.png?v=claude2"#g' \
+      -e 's#href="icon-512\.png(\?[^"]*)?"#href="icon-512.png?v=claude2"#g' \
+      "$WEB/index.html"
+  fi
+  if [ -f "$WEB/manifest.json" ]; then
+    sed -i -E 's#"src":"icon\.png(\?[^"]*)?"#"src":"icon.png?v=claude2"#g' "$WEB/manifest.json"
+  fi
+  if [ -f /usr/share/icons/hicolor/256x256/apps/claude-desktop.png ]; then
+    cp -f /usr/share/icons/hicolor/256x256/apps/claude-desktop.png "$WEB/icon.png"
+    cp -f /usr/share/icons/hicolor/256x256/apps/claude-desktop.png "$WEB/icon-512.png"
+  fi
+done
+
+# 2) Set crisp fractional DPI in XFCE xsettings (handles both type="empty" and type="int")
+XSETTINGS="$H/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml"
+if [ -f "$XSETTINGS" ]; then
+  sed -i -E \
+    -e "s|<property name=\"DPI\"[^>]*/>|<property name=\"DPI\" type=\"int\" value=\"${DPI_INT}\"/>|" \
+    -e "s|<property name=\"CursorThemeSize\"[^>]*/>|<property name=\"CursorThemeSize\" type=\"int\" value=\"36\"/>|" \
+    -e "s|<property name=\"WindowScalingFactor\"[^>]*/>|<property name=\"WindowScalingFactor\" type=\"int\" value=\"1\"/>|" \
+    "$XSETTINGS"
+fi
+
+# 3) Ensure Claude Desktop & Chrome .desktop launchers use exact fractional scale factor
+for f in "$H/.local/share/applications/"*.desktop "$H/Desktop/"*.desktop; do
+  [ -f "$f" ] || continue
+  if grep -q -- '--no-sandbox' "$f"; then
+    if grep -q -- '--force-device-scale-factor=' "$f"; then
+      sed -i -E "s/--force-device-scale-factor=[0-9.]+/--force-device-scale-factor=${DPR}/g" "$f"
+    else
+      sed -i -E "s#(--no-sandbox)#\1 --force-device-scale-factor=${DPR}#g" "$f"
+    fi
+  fi
+done
+
+chown -R 1000:1000 "$H/.config" "$H/.local" "$H/Desktop" 2>/dev/null || true
+echo "[init] Applied Windows 1:1 HiDPI (${DPR}x / ${DPI_INT} DPI)"

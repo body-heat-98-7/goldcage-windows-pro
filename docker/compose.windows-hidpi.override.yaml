@@ -1,0 +1,41 @@
+# GoldCage Windows 11 HiDPI (1:1 Physical Pixels) + 240Hz Near-Lossless Compose Override
+# Drop alongside upstream jidouqie/goldcage compose.yaml (or merge into compose.yaml).
+# Upstream credit: https://github.com/jidouqie/goldcage
+
+services:
+  desktop:
+    environment:
+      # --- 1. Windows Fractional HiDPI 1:1 Physical Pixel Alignment ---
+      # Example below is for 2560x1600 @ 150% Windows scaling (BOX_DPR=1.5, BOX_DPI=144, BOX_SCALE=1).
+      # See .env.example for 125% / 175% / 200% values.
+      SELKIES_USE_CSS_SCALING: ${SELKIES_USE_CSS_SCALING:-false}
+      SELKIES_SCALING_DPI: ${BOX_DPI:-144}
+      GDK_SCALE: ${BOX_SCALE:-1}
+      QT_SCALE_FACTOR: ${BOX_DPR:-1.5}
+      BOX_DPR: ${BOX_DPR:-1.5}
+      BOX_DPI: ${BOX_DPI:-144}
+
+      # --- 2. Uncapped Localhost Loopback 240Hz Near-Lossless Streaming ---
+      # Disables WebRTC congestion cap (fixes blurry 4 Mbps loopback ceiling),
+      # enables full-chroma 4:4:4 x264 CRF 8 (CRF 5 paint-over on static text) up to 240fps,
+      # and uses native browser cursor for 0ms pointer latency.
+      SELKIES_USE_BROWSER_CURSORS: "true"
+      SELKIES_ENCODER: "h264enc,jpeg"
+      SELKIES_CONGESTION_CONTROL: "false"
+      SELKIES_RATE_CONTROL_MODE: "crf"
+      SELKIES_VIDEO_CRF: "8,5-50"
+      SELKIES_VIDEO_PAINTOVER_CRF: "5,5-50"
+      SELKIES_USE_PAINT_OVER_QUALITY: "true"
+      SELKIES_VIDEO_FULLCOLOR: "true"
+      SELKIES_VIDEO_BITRATE: "200000,1000-500000"
+      SELKIES_JPEG_QUALITY: "100,1-100"
+      SELKIES_PAINT_OVER_JPEG_QUALITY: "100,1-100"
+      SELKIES_CPU_ENCODE_THREADING: "true"
+      SELKIES_FRAMERATE: "240,8-240"
+
+      # Official Claude icon for browser tab / PWA window
+      SELKIES_UI_ICON: "/usr/share/icons/hicolor/256x256/apps/claude-desktop.png"
+    volumes:
+      # Applies true fractional DPR + XFCE DPI + favicon cache-buster on every container boot
+      # (Clean public version: preserves upstream GoldCage notice & wallpaper)
+      - ./windows/99-windows-hidpi-fix:/custom-cont-init.d/99-windows-hidpi-fix:ro

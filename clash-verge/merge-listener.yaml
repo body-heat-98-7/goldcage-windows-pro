@@ -1,0 +1,12 @@
+# Clash Verge Rev — Global Extend Merge Config (全局扩展覆写配置)
+# Exposes a dedicated localhost-only mixed listener on 127.0.0.1:7896 strictly bound to the
+# `GoldCage-LA` fallback group. Your Windows host stays in normal Rule mode while the GoldCage
+# container is physically locked to your US exit IP — even if you switch daily nodes to TW/JP.
+
+listeners:
+  - name: goldcage-la
+    type: mixed
+    port: 7896
+    listen: 127.0.0.1
+    udp: true
+    proxy: GoldCage-LA

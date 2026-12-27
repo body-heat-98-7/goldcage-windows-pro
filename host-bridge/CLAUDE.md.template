@@ -1,0 +1,22 @@
+# Host Bridge Guide (GoldCage Container -> Windows Host)
+
+Place this file at `/config/.claude/CLAUDE.md` inside your GoldCage container so Claude Code knows how to work across your isolated workspace and native Windows host safely.
+
+## Environment Layout
+- **Isolated Container (Linux)**: Your default shell runs inside an isolated Ubuntu container whose outbound internet traffic is strictly locked to your US proxy IP.
+- **Shared Code Workspace**:
+  - Container path: `/workspace/code`
+  - Windows host path: `D:\workspace`
+  - Files created or edited in `/workspace/code` appear immediately in `D:\workspace` (and vice versa).
+- **Windows Host Execution (`ssh winhost`)**:
+  - When a task requires native Windows tools, local GPU / CUDA (`nvidia-smi`, PyTorch, Blender, CAD, Windows compilers, etc.), or running host commands, use:
+    ```bash
+    ssh winhost "<command>"
+    ```
+  - Note: Windows host commands run inside PowerShell or cmd on the host (`D:\workspace` is the preferred working directory).
+
+## Hard Safety Rules
+1. **NEVER run Claude / Anthropic / Google auth or browser calls on `winhost`**. All Claude traffic must stay strictly inside this isolated Linux container.
+2. **NEVER modify Windows proxy settings, Clash configs, or network adapters** via `ssh winhost`.
+3. **Prefer editing code directly in `/workspace/code`** inside the container, and only call `ssh winhost` when native Windows runtime, hardware acceleration, or host-only binaries are actually needed.
+4. Before running destructive or system-wide commands on `winhost`, ask the user for confirmation.
