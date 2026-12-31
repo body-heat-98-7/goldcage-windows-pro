@@ -1,5 +1,7 @@
 # GoldCage Windows Pro Pack 🪟✨
 
+[English overview](README.en.md) · [Technical case study (PDF, English)](docs/GoldCage-Windows-Pro-EN-v2.pdf)
+
 > **Windows 11 高分高刷本（2.5K 150% / 240Hz）专用的 [GoldCage（金丝笼）](https://github.com/jidouqie/goldcage) 增强套件与工程排障指南**
 
 [![Upstream](https://img.shields.io/badge/Upstream-jidouqie%2Fgoldcage-orange)](https://github.com/jidouqie/goldcage)
